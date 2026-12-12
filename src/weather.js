@@ -1,8 +1,8 @@
 import * as T from 'three'
-import { V, rnd, mix, clamp } from './model'
+import { mobile, V, rnd, mix, clamp } from './model'
 export function weather(scene, camera) {
   // Volume of wind-driven drops around the lens. World gravity is independent of view.
-  const n = 12500,
+  const n = mobile ? 4800 : 12500,
     pos = new Float32Array(6 * n),
     starts = Float32Array.from({ length: n * 4 }, rnd)
   const g = new T.BufferGeometry()
@@ -88,7 +88,7 @@ export function weather(scene, camera) {
     if (amount > 0) {
       const size = clamp(range * 0.64, 66, 500)
       const center = camera.position.clone().lerp(aim, 0.41)
-      mat.opacity = amount * 0.32
+      mat.opacity = amount * (mobile ? 0.46 : 0.32)
       for (let i = 0; i < n; i++) {
         const j = i * 6,
           k = i * 4,

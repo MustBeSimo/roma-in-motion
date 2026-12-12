@@ -1,7 +1,23 @@
 import * as T from 'three'
 
+// Choose the scene budget once so rotating a phone never rebuilds the map.
+export const touchLayout = matchMedia('(max-width: 720px), (pointer: coarse), (max-height: 560px)')
+export const mobile = touchLayout.matches
+
 let seed = 47
 export const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+// Jump ahead in the seeded sequence when a detail pass uses fewer samples.
+// This keeps building estimates, tree placement and traffic consistent across devices.
+export function skipRandom(n) {
+  let a = 1664525,
+    b = 1013904223
+  while (n > 0) {
+    if (n & 1) seed = (Math.imul(a, seed) + b) >>> 0
+    b = (Math.imul(a, b) + b) >>> 0
+    a = Math.imul(a, a)
+    n >>>= 1
+  }
+}
 export const pick = (a) => a[Math.floor(rnd() * a.length)]
 export const tau = Math.PI * 2,
   clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -159,7 +175,7 @@ export function texture(ctx, repeat = true) {
   const t = new T.CanvasTexture(ctx.canvas)
   t.colorSpace = T.SRGBColorSpace
   if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping
-  t.anisotropy = 8
+  t.anisotropy = mobile ? 2 : 8
   return t
 }
 export function noise(ctx, amount) {

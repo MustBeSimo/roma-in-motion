@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {
   Batch,
+  mobile,
+  skipRandom,
   local,
   tau,
   color,
@@ -20,7 +22,7 @@ import {
 } from './model.js'
 
 function ground(d, parent) {
-  const s = 4096,
+  const s = mobile ? 2048 : 4096,
     c = canvas(s)
   c.scale(s / 1000, s / 1000)
   c.translate(500, 500)
@@ -70,7 +72,8 @@ function ground(d, parent) {
       im = m.createImageData(n, n)
     for (let i = 0; i < im.data.length; i += 4) {
       const v = rnd() * 255
-      im.data.set([v, v, v, 255], i)
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = v
+      im.data[i + 3] = 255
     }
     m.putImageData(im, 0, 0)
     c.globalCompositeOperation = 'overlay'
@@ -143,7 +146,9 @@ function ground(d, parent) {
     c.fillRect(x - 2 * r, z - 2 * r, 4 * r, 4 * r)
   }
   noise(c, 21)
-  const geo = new T.PlaneGeometry(1000, 1000, 400, 400)
+  skipRandom(4096 ** 2 - s ** 2)
+  const segments = mobile ? 144 : 400
+  const geo = new T.PlaneGeometry(1000, 1000, segments, segments)
   geo.rotateX(-Math.PI / 2)
   let a = geo.attributes.position
   for (let i = 0; i < a.count; i++) a.setY(i, ridge(a.getX(i), a.getZ(i)))
@@ -156,15 +161,17 @@ function ground(d, parent) {
   let b = new Batch()
   for (let j = 0; j < 4; j++) {
     const f = local(0, 0, (j * Math.PI) / 2)
-    for (let x = -500; x < 500; x += 2.5) {
-      const p = f(x, 0, 500),
-        q = f(x + 2.5, 0, 500)
+    const step = 1000 / segments
+    for (let i = 0; i < segments; i++) {
+      const x = -500 + i * step,
+        p = f(x, 0, 500),
+        q = f(x + step, 0, 500)
       p[1] = ridge(p[0], p[2])
       q[1] = ridge(q[0], q[2])
-      b.face([f(x, -47, 500), f(x + 2.5, -47, 500), q, p], 0x786755, null, null, 0.24)
+      b.face([f(x, -47, 500), f(x + step, -47, 500), q, p], 0x786755, null, null, 0.24)
       for (let h of [-3, -34, -38, -46])
         b.face(
-          [f(x, h, 500.1), f(x + 2.5, h, 500.1), f(x + 2.5, h + 0.54, 500.1), f(x, h + 0.54, 500.1)],
+          [f(x, h, 500.1), f(x + step, h, 500.1), f(x + step, h + 0.54, 500.1), f(x, h + 0.54, 500.1)],
           0xc0a485,
         )
     }
@@ -293,7 +300,8 @@ function blocks(d, parent, targets) {
         if (!ruin && l > 1) {
           trim.box(...fn(l * 0.5, ytop - 0.25), l + 0.36, 0.49, 0.69, 0xf6dbb5, angle)
           if (wall && l > 4) {
-            trim.box(...fn(l * 0.5, ytop - 0.73, -0.12), l + 0.28, 0.18, 0.49, 0xe7d4aa, angle)
+            if (!mobile)
+              trim.box(...fn(l * 0.5, ytop - 0.73, -0.12), l + 0.28, 0.18, 0.49, 0xe7d4aa, angle)
             if (l > 9 && h > 11) {
               const w = Math.round(l / 3.45),
                 k = 1 + Math.floor(rnd() * (w - 1))
@@ -302,11 +310,12 @@ function blocks(d, parent, targets) {
                 let base = y + (n * h) / levels + 0.44
                 trim.box(...fn(x, base, -0.47), 2.69, 0.22, 1.07, 0xf3dec2, angle)
                 trim.box(...fn(x, base + 0.9, -0.97), 2.65, 0.12, 0.12, 0x383834, angle)
-                for (let u = -1.24; u < 1.3; u += 0.25)
-                  trim.box(...fn(x + u, base + 0.45, -0.97), 0.056, 0.9, 0.056, 0x353333, angle)
+                if (!mobile)
+                  for (let u = -1.24; u < 1.3; u += 0.25)
+                    trim.box(...fn(x + u, base + 0.45, -0.97), 0.056, 0.9, 0.056, 0x353333, angle)
               }
             }
-            trim.box(...fn(l * 0.5, y + 3.8), l + 0.26, 0.26, 0.48, 0xf6debe, angle)
+            if (!mobile) trim.box(...fn(l * 0.5, y + 3.8), l + 0.26, 0.26, 0.48, 0xf6debe, angle)
             if (l > 8 && rnd() < 0.7) {
               const m = Math.floor(l / 3.45),
                 at = (l * (Math.floor(rnd() * m) + 0.5)) / m
@@ -315,8 +324,11 @@ function blocks(d, parent, targets) {
             }
           }
         } else if (ruin && l > 2.5 && h > 1) {
-          for (let v = 0.42; v < l; v += 1.9)
-            trim.box(...fn(v, ytop), 1 + rnd(), 0.16 + rnd() * 0.65, 0.52, color(tone, 0.94), angle)
+          for (let v = 0.42; v < l; v += 1.9) {
+            const width = 1 + rnd(),
+              height = 0.16 + rnd() * 0.65
+            if (!mobile || v < 1) trim.box(...fn(v, ytop), width, height, 0.52, color(tone, 0.94), angle)
+          }
         }
       }
     }
@@ -385,7 +397,7 @@ function forest(d, parent) {
         const a = n * 1.57 + rnd(),
           u = Math.cos(a) * r * 0.56,
           w = Math.sin(a) * r * 0.56
-        branches.push([x, y + h * 0.58, z, x + u, y + h, z + w])
+        if (!mobile || n % 2 === 0) branches.push([x, y + h * 0.58, z, x + u, y + h, z + w])
       }
   }
   trunks.mesh(finish(), parent)
@@ -407,13 +419,22 @@ function forest(d, parent) {
   // A lobed crown of irregular overlapping leaf masses with shaded undersides.
   const b = new Batch()
   for (let k = 0; k < 9; k++) {
-    let g = new T.IcosahedronGeometry(1, k === 0 ? 2 : 1),
+    let g = new T.IcosahedronGeometry(1, mobile ? 0 : k === 0 ? 2 : 1),
       p = g.attributes.position
     let a = k * 0.7854,
       rad = k === 0 ? 0.84 : 0.4 + rnd() * 0.22,
       ox = k === 0 ? 0 : Math.cos(a) * 0.57,
       oz = k === 0 ? 0 : Math.sin(a) * 0.57,
       dy = k === 0 ? 0.16 : (rnd() - 0.56) * 0.51
+    // Five overlapping low-poly lobes per crown on touch devices.
+    if (mobile && k % 2) {
+      skipRandom(80)
+      continue
+    }
+    if (mobile) {
+      rad *= 1.18
+      skipRandom((k === 0 ? 180 : 80) - p.count / 3)
+    }
     for (let j = 0; j < p.count; j += 3) {
       let tri = [j, j + 1, j + 2].map((i) => {
         let x = p.getX(i),
@@ -492,7 +513,7 @@ export function city(d, scene) {
         color(tone, 1.26),
       )
     }
-    if (fence)
+    if (fence && !mobile)
       walk(p, (x, z) => b.box(x, ridge(x, z) + height * 0.5, z, 0.09, height, 0.09, 0x4c4642), 1.7)
   }
   for (let { p, w, drive } of d.roads)
@@ -521,13 +542,13 @@ export function city(d, scene) {
         if (Math.hypot(x, z) < 99) return
         const [xx, , zz] = local(x, z, a)(0, 0, (rnd() - 0.5) * w * 0.7),
           y = ridge(xx, zz)
-        b.box(xx, y + 0.4, zz, 0.31, 0.8, 0.23, 0x38373d, a)
+        if (!mobile) b.box(xx, y + 0.4, zz, 0.31, 0.8, 0.23, 0x38373d, a)
         b.box(
           xx,
-          y + 1.06,
+          mobile ? y + 0.7 : y + 1.06,
           zz,
           0.46,
-          0.73,
+          mobile ? 1.42 : 0.73,
           0.31,
           pick([0xf7eada, 0x843128, 0x424545, 0x969c9d, 0xd2ad6a, 0x374e66]),
           a,

@@ -8,10 +8,10 @@
 
 Explore one square kilometre of Rome around the Colosseum. Choose **Camera → Play flythrough** to see a full day in a single 28-second shot. The tour includes a brief lightning flash.
 
-- Drag to orbit, scroll to zoom and right-drag to pan. Pinch or pan with two fingers on touchscreens.
+- Drag to orbit, scroll to zoom and right-drag to pan. On a phone, choose **Rotate** or **Pan** for one-finger drags. Pinch to zoom or slide two fingers to pan. The centre button below the zoom controls returns to the Colosseum and restores Rotate.
 - Select a landmark or building for its height, floors, year and OpenStreetMap record. Approximate values carry an ≈ mark. A dash indicates unavailable or inapplicable data.
 - Choose **Layers → Underground metro** to see Metro B and C. Use **Camera** to visit the arena, Arch of Constantine, Roman Forum or full district.
-- Play or scrub the daylight cycle. **Storm** turns on rain and lightning. Press H to hide the interface, or Home to reset the camera.
+- Tap **Dawn**, **Noon**, **Dusk** or **Night**, drag the time slider or play the daylight cycle. **Storm** turns on rain and lightning. Press H to hide the interface, or Home to reset the camera.
 
 ## Two ways to run it
 
@@ -34,8 +34,13 @@ Open [the local map](http://127.0.0.1:41783/). After the initial build, macOS us
 - `npm run dev` runs Vite with the two read-only traffic endpoints.
 - `npm run build` builds the local viewer, bundles the local Node server and writes the single-file Pages edition. Commit the regenerated `docs/index.html` with source changes. Pages publishes from `main /docs`.
 - `node scripts/check-pages.mjs` exercises the standalone file in Chrome. Pass a URL as its first argument to test a deployed build.
+- `node scripts/check-mobile.mjs` checks touch gestures, camera presets, time, storm and layout at phone and tablet sizes. Pass the deployed URL as its first argument. Set `WEBKIT=1` for WebKit tap and layout checks. Multi-touch simulation runs in Chrome.
 - With the local server running, `npm test` tests map interactions, the tour, a phone-sized viewport and two live feed timestamps. The live check requires internet access and current data from Rome.
 - `npm run render` captures the continuous tour with Chrome and FFmpeg to `renders/Rome.mp4` at 1920 × 1080, 30 fps. The file is generated locally.
+
+## Mobile rendering
+
+Phones and touch devices use lighter tree crowns, terrain, architectural details and shadows. All mapped features and their records are retained. The renderer caps the drawing buffer at 900,000 pixels and lowers its resolution if interaction stays slow. Controls stay at the browser’s native resolution. While the camera and lighting are still, the map redraws at a lower rate for traffic.
 
 ## Map data and modelling
 

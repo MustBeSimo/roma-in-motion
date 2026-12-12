@@ -34,6 +34,10 @@
         <em></em>
         <button id="full" title="Full screen"><i data-i="Maximize"></i></button>
       </nav>
+      <div id="gesture" class="glass" role="group" aria-label="One-finger drag">
+        <button id="rotate" aria-pressed="true"><i data-i="Orbit"></i>Rotate</button>
+        <button id="pan" aria-pressed="false"><i data-i="Move"></i>Pan</button>
+      </div>
       <div id="controls">
         <button id="north" class="glass" aria-label="Face north" title="Face north">
           <svg viewBox="-26 -26 52 52" id="compass">
@@ -52,6 +56,7 @@
           <i data-i="LocateFixed"></i>
         </button>
       </div>
+      <button id="dismiss" aria-label="Dismiss details" tabindex="-1" hidden></button>
       <div id="panel" class="glass" hidden></div>
       <aside id="card" class="glass" hidden></aside>
       <div id="metroKey" class="glass" hidden>
@@ -64,10 +69,10 @@
         <div id="now"><strong id="time">18:15</strong><small id="phase">Golden hour</small></div>
         <div id="timeline">
           <div class="epochs">
-            <button data-h="5.5" title="Dawn"><i data-i="Sunrise"></i></button>
-            <button data-h="12" title="Noon"><i data-i="Sun"></i></button>
-            <button data-h="19.5" title="Dusk"><i data-i="Sunset"></i></button>
-            <button data-h="23" title="Night"><i data-i="Moon"></i></button>
+            <button data-h="5.5" title="Dawn"><i data-i="Sunrise"></i><span>Dawn</span></button>
+            <button data-h="12" title="Noon"><i data-i="Sun"></i><span>Noon</span></button>
+            <button data-h="19.5" title="Dusk"><i data-i="Sunset"></i><span>Dusk</span></button>
+            <button data-h="23" title="Night"><i data-i="Moon"></i><span>Night</span></button>
           </div>
           <input
             type="range"

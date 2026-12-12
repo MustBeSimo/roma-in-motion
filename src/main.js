@@ -29,6 +29,7 @@ import {
   BusFront,
   Scan,
   Orbit,
+  Move,
   Focus,
   ExternalLink,
   Building2,
@@ -36,7 +37,7 @@ import {
   Tags,
   Route,
 } from 'lucide'
-import { V, ridge, night, clamp, smooth, mix } from './model'
+import { mobile, touchLayout, V, ridge, night, clamp, smooth, mix } from './model'
 import { makeRenderer, glow } from './renderer'
 import { city } from './city'
 import { monuments, forum } from './monuments'
@@ -71,6 +72,7 @@ const icons = {
   BusFront,
   Scan,
   Orbit,
+  Move,
   Focus,
   ExternalLink,
   Building2,
@@ -216,6 +218,8 @@ function select(f) {
   hidePanel()
   selected = f
   card.hidden = !f
+  $('dismiss').hidden = !f
+  card.scrollTop = 0
   if (!f) return
   const height = f.height ?? f.modelHeight,
     levels = f.levels ?? f.modelLevels
@@ -243,12 +247,13 @@ function select(f) {
     if (f === main) map.preset(0)
     else if (f.id === 'way/23590989') map.preset(2)
     else map.focus(...f.c, (height || 8) * 0.45, f.range || Math.max(98, Math.sqrt(f.area) * 4.7))
-    if (innerWidth < 660) select(null)
+    if (touchLayout.matches) select(null)
   })
 }
 function hidePanel() {
   if (opened) $(opened).setAttribute('aria-expanded', 'false')
   panel.hidden = true
+  $('dismiss').hidden = card.hidden
   opened = ''
 }
 function hideAll() {
@@ -264,14 +269,16 @@ function open(which) {
   $(which).setAttribute('aria-expanded', 'true')
   panel.className = 'glass ' + which
   panel.hidden = false
+  $('dismiss').hidden = false
   menu()
+  panel.scrollTop = 0
 }
 function menu() {
   let items = [],
     html = ''
   const row = (ico, title, sub, fn, toggle) => items.push({ ico, title, sub, fn, toggle })
   if (opened === 'about') {
-    html = `<h3>Roma in Motion · 1 km²</h3><p>Created by Simone Leonelli</p><p>Drag to orbit, scroll to zoom and right-drag to pan. On touchscreens, use two fingers to pan or pinch. Select a landmark or building for its record.</p><hr>
+    html = `<h3>Roma in Motion · 1 km²</h3><p>Created by Simone Leonelli</p><p>Drag to orbit, scroll to zoom and right-drag to pan. On a phone, choose Rotate or Pan for one-finger drags. Pinch to zoom or slide two fingers to pan. Select a landmark or building for its record.</p><hr>
     <p>${data.buildings.length.toLocaleString('en-US')} mapped building and ruin footprints. ${data.trees.filter((t) => t[2]).length} mapped trees, with extra planting in green areas. Architecture, terrain, tunnel depths, weather and sunlight are illustrative.</p>
     <p>Map snapshot · 12 Dec 2026<br>${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors')}<br>${link(mapUrl, 'Map data · ODbL 1.0')}</p>
     <p>Mobility data · ${feedLink}<br>Cars and metro train movements are simulated.</p>`
@@ -445,10 +452,20 @@ function updateTraffic(data) {
   if (opened === 'feed') menu()
 }
 
+click('dismiss', hideAll)
+function setPan(pan) {
+  map.setPan(pan)
+  $('rotate').setAttribute('aria-pressed', !pan)
+  $('pan').setAttribute('aria-pressed', pan)
+}
+click('rotate', () => setPan(false))
+click('pan', () => setPan(true))
+touchLayout.addEventListener('change', () => setPan(false))
 for (let k of ['about', 'views', 'layers', 'feed']) click(k, () => open(k))
 click('surface', () => setLayer('metro', false))
 click('reset', () => {
   hideAll()
+  setPan(false)
   if (state.metro) setLayer('metro', false, false)
   map.preset(0)
 })
@@ -459,7 +476,12 @@ click('stop', map.cancel)
 click('full', async () => {
   if (document.fullscreenElement) await document.exitFullscreen()
   else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen()
-  else document.body.classList.toggle('expanded')
+  else {
+    const expanded = document.body.classList.toggle('expanded')
+    r.size()
+    $('full').innerHTML = icon(expanded ? 'Minimize' : 'Maximize')
+    $('full').setAttribute('aria-label', expanded ? 'Show controls' : 'Hide controls')
+  }
 })
 document.addEventListener('fullscreenchange', () => {
   $('full').innerHTML = icon(document.fullscreenElement ? 'Minimize' : 'Maximize')
@@ -477,19 +499,32 @@ addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'h') $('hud').hidden = !$('hud').hidden
 })
 function play(value) {
-  state.playing = value
   tween = null
+  if (state.playing === value) return
+  state.playing = value
   $('play').innerHTML = icon(value ? 'Pause' : 'Play')
   $('play').classList.toggle('on', value)
   $('play').title = value ? 'Pause day cycle' : 'Play day cycle'
   $('play').setAttribute('aria-label', $('play').title)
 }
 click('play', () => play(!state.playing))
+let scrubbing = false
+clock.onpointerdown = () => {
+  play(false)
+  scrubbing = true
+}
+function releaseClock() {
+  scrubbing = false
+}
+window.addEventListener('pointerup', releaseClock)
+window.addEventListener('pointercancel', releaseClock)
 clock.oninput = () => {
   play(false)
   state.hour = Number(clock.value) / 60
+  displayTime()
 }
-document.querySelectorAll('[data-h]').forEach(
+const epochs = document.querySelectorAll('[data-h]')
+epochs.forEach(
   (el) =>
     (el.onclick = () => {
       play(false)
@@ -500,12 +535,15 @@ click('storm', () => {
   state.storm = !state.storm
   $('storm').setAttribute('aria-pressed', state.storm)
 })
+let lastMinute = -1
 function displayTime() {
   let h = state.hour,
     m = Math.round(h * 60)
+  if (m === lastMinute) return
+  lastMinute = m
   const text = String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
   if ($('time').textContent !== text) $('time').textContent = text
-  clock.value = m
+  if (Number(clock.value) !== m) clock.value = m
   clock.setAttribute('aria-valuetext', text)
   const phase =
     h < 5
@@ -523,7 +561,8 @@ function displayTime() {
                 : h < 20.75
                   ? 'Dusk'
                   : 'Night'
-  if ($('phase').textContent.toLowerCase() !== phase.toLowerCase()) $('phase').textContent = phase
+  if ($('phase').textContent !== phase) $('phase').textContent = phase
+  for (const el of epochs) el.setAttribute('aria-pressed', phase === el.title)
 }
 const vec = V()
 function updatePins() {
@@ -534,7 +573,8 @@ function updatePins() {
   const perPx = (0.591 * range) / H,
     metres = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].filter((x) => x / perPx <= 113).pop() || 1
   $('scale').style.width = metres / perPx + 'px'
-  $('scale').firstElementChild.textContent = metres + ' m'
+  if ($('scale').firstElementChild.textContent !== metres + ' m')
+    $('scale').firstElementChild.textContent = metres + ' m'
   const boxes = []
   for (let { el, pos, f, cls } of pins) {
     let show = state.metro
@@ -560,7 +600,8 @@ function updatePins() {
       vec.project(camera)
       let x = ((vec.x + 1) * W) / 2,
         y = ((1 - vec.y) * H) / 2
-      const small = W < 650 || H < 560,
+      const compact = mobile && H <= 560 && W >= 540,
+        small = W < 650 || H < 560,
         stem = cls === 'hero' ? (small ? 28 : 46) : cls === 'bus' ? 16 : small ? 20 : 32
       const width = el.textContent.length * (small ? 3.25 : 3.83) + 28
       if (
@@ -578,10 +619,13 @@ function updatePins() {
         vec.z < 0 ||
         x < width + 8 ||
         x > W - width - 8 ||
-        y < stem + 55 ||
-        y > H - (small ? 111 : 100) ||
+        y < stem + (compact ? 46 : 55) ||
+        y > H - (mobile ? (compact ? 108 : 187) : small ? 111 : 100) ||
         (x > W - 66 - width && Math.abs(y - H * 0.5 - 42) < 125) ||
-        (y < stem + 127 && (x < 300 + width || x > W - 340 - width)) ||
+        (y < stem + 127 &&
+          (compact
+            ? x < (W > 700 ? 205 : 110) + width || x > W - 185 - width || state.metro
+            : x < 300 + width || x > W - 340 - width)) ||
         boxes.some(([u, v, w]) => Math.abs(x - u) < w + width && Math.abs(y - v) < 62)
       )
         show = false
@@ -590,7 +634,8 @@ function updatePins() {
         boxes.push([x, y, width])
       }
     }
-    el.hidden = !show
+    const hidden = !show
+    if (el.hidden !== hidden) el.hidden = hidden
   }
 }
 
@@ -599,18 +644,19 @@ let weatherState,
   xray = 0
 function frame(dt) {
   time += dt
-  if (state.playing) {
+  if (state.playing && !tour && !filming) {
     state.hour += dt * 0.37
     if (state.hour > 24) state.hour = 4.5
   }
   if (tween) {
-    let k = (time - tween.at) / 1.12
+    let k = (time - tween.at) / (mobile ? 0.42 : 1.12)
     state.hour = mix(tween.start, tween.end, smooth(0, 1, k))
     if (k >= 1) tween = null
   }
   displayTime()
   map.tick(dt)
   weatherState = rain(dt, time, state.storm, map.aim, map.state.r)
+  const oldXray = xray
   xray = clamp(xray + dt * (state.metro ? 1.8 : -1.8))
   if (xray > 0 && xray < 1)
     metro.layer.traverse((m) => {
@@ -620,7 +666,7 @@ function frame(dt) {
         m.material.opacity = m.material.userData.opacity * xray
       }
     })
-  if (xray === 1)
+  if (xray === 1 && oldXray !== 1)
     metro.layer.traverse((m) => {
       if (m.material) {
         m.material.opacity = m.material.userData.opacity
@@ -630,6 +676,7 @@ function frame(dt) {
   r.environment(state.hour, weatherState.amount, weatherState.strength, map.aim, map.state.r, xray)
   lights.material.opacity = night.value * 1.6
   pools.material.opacity = night.value * 0.42
+  lights.visible = pools.visible = night.value > 0
   motion.animate(dt)
   if (xray) metro.animate(time)
   r.draw(map.state.r, xray ? metro.layer : null)
@@ -673,11 +720,25 @@ document.addEventListener('wheel', endTour, { capture: true, passive: true })
 document.addEventListener('keydown', endTour, true)
 
 function animate(now) {
-  if (frameCount > 0 && now - last < 15) {
+  // Keep touch input and camera motion at full speed. Cars can cruise at
+  // a lower cadence when the map is stationary.
+  const active =
+    !mobile ||
+    tour ||
+    map.active ||
+    tween ||
+    scrubbing ||
+    state.playing ||
+    state.storm ||
+    weatherState?.amount > 0 ||
+    xray !== Number(state.metro)
+  const elapsed = now - last
+  if (frameCount > 0 && elapsed < (active ? 15 : 48)) {
     requestAnimationFrame(animate)
     return
   }
-  let dt = clamp((now - last) * 0.001, 0, 0.12)
+  if (mobile && active && frameCount > 8 && !document.hidden) r.trackFrame(elapsed)
+  let dt = clamp(elapsed * 0.001, 0, 0.12)
   last = now
   if (tour && time - tour.at > 28) endTour()
   if (tour) renderAt(time - tour.at, dt)
@@ -712,7 +773,6 @@ function renderAt(seconds, delta) {
     1 - smooth(8.4, 9.4, t) + smooth(9.5, 10.2, t) - smooth(13.5, 14.2, t) + smooth(14.8, 15.5, t),
   )
   $('metroKey').style.opacity = String(smooth(9.4, 10.1, t) - smooth(13.5, 14.2, t))
-  state.playing = false
   frame(delta)
 }
 if (filming) {

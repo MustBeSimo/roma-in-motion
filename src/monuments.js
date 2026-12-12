@@ -1,11 +1,25 @@
-import { Batch, tau, pick, local, rnd, color, stone, finish, ridge, mix } from './model.js'
+import {
+  mobile,
+  skipRandom,
+  Batch,
+  tau,
+  pick,
+  local,
+  rnd,
+  color,
+  stone,
+  finish,
+  ridge,
+  mix,
+} from './model.js'
 const limestone = 0xe8d4b4,
   edge = 0xffebca,
   mortar = 0xad876a
 
 // Semicircular openings with dimensional arch stones. f(u,y,d) can follow an ellipse.
 function arch(b, f, y, height, r, d, c, spring, ornate) {
-  const n = ornate ? 16 : 10
+  const n = mobile ? (ornate ? 8 : 5) : ornate ? 16 : 10
+  if (mobile && ornate) skipRandom(16 - n)
   for (let i = 0; i < n; i++) {
     const t = (i * Math.PI) / n,
       t1 = ((i + 1) * Math.PI) / n
@@ -80,7 +94,7 @@ function arena(b) {
         pier(r, scale / 2)
         arch(b, pos, y, h, r, depth, t, j === 0 ? 6.45 : 5.82, front || exposed)
         if (front) {
-          b.cylinder(...ellipse(i, y + 0.8, R + 0.08), 0.59, 8.95, 0xefdbb7, 12, 0.5)
+          b.cylinder(...ellipse(i, y + 0.8, R + 0.08), 0.59, 8.95, 0xefdbb7, mobile ? 7 : 12, 0.5)
           for (let [k, a, h] of [
             [0, 0.91, 0.56],
             [0.55, 0.75, 0.28],
@@ -88,7 +102,7 @@ function arena(b) {
             [9.62, 0.84, 0.38],
             [10, 0.94, 0.2],
           ])
-            b.cylinder(...ellipse(i, y + k, R + 0.08), a, h, edge, 10)
+            b.cylinder(...ellipse(i, y + k, R + 0.08), a, h, edge, mobile ? 6 : 10)
           band(i, R + 0.63, R - 0.1, y + h - 1.43, y + h - 1.17, edge)
           band(i, R + 0.23, R - 0.1, y + h - 0.88, y + h - 0.71, 0xdfcaaa)
           band(i, R + 0.91, R - 0.1, y + h - 0.46, y + h, edge)
@@ -104,7 +118,7 @@ function arena(b) {
           band(i - 0.065, R - depth, floor, y, y + h, 0x724f3b, 0.13)
         }
         if (j === 0 && f) {
-          for (let m = -5; m <= 5; m++)
+          for (let m = -5; m <= 5; m += mobile ? 2 : 1)
             b.box(...pos((m * r) / 5, 2, -0.42), 0.055, 3.36, 0.055, 0x4a423a)
           band(i, R - 0.39, R - 0.48, 3.5, 3.66, 0x574b40)
         }

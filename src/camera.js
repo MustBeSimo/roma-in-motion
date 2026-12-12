@@ -1,4 +1,4 @@
-import { V, clamp, tau, ridge, mix, dist } from './model'
+import { mobile, V, clamp, tau, ridge, mix, dist } from './model'
 import { Vector2 } from 'three'
 
 export const presets = [
@@ -20,7 +20,10 @@ export function navigator3d(el, camera, onTap, onMove) {
     z,
     y: y + ridge(x, z),
   })
-  let now = point(presets[0]),
+  let panMode = false,
+    multi = false,
+    settling = false,
+    now = point(presets[0]),
     target = { ...now },
     flight,
     orbit = false,
@@ -46,7 +49,7 @@ export function navigator3d(el, camera, onTap, onMove) {
     cancel()
     const delta = to.a - now.a
     target = limit({ ...to, a: now.a + Math.atan2(Math.sin(delta), Math.cos(delta)) })
-    flight = { start: now, elapsed: 0, seconds }
+    flight = { start: now, elapsed: 0, seconds: mobile ? seconds * 0.65 : seconds }
     orbit = spin
   }
   function preset(i) {
@@ -58,7 +61,7 @@ export function navigator3d(el, camera, onTap, onMove) {
   }
   function tick(dt) {
     if (orbit && !flight) target.a += dt * 0.104
-    let f = 1 - Math.exp(-dt * 12),
+    let f = 1 - Math.exp(-dt * (pointers.size ? 34 : 14)),
       a = now
     if (flight) {
       flight.elapsed += dt
@@ -67,7 +70,17 @@ export function navigator3d(el, camera, onTap, onMove) {
       a = flight.start
       if (t === 1) flight = null
     }
-    now = Object.fromEntries(Object.keys(a).map((k) => [k, mix(a[k], target[k], f)]))
+    settling = false
+    now = { ...a }
+    for (const k in a) {
+      const value = mix(a[k], target[k], f)
+      const epsilon = k === 'a' || k === 'h' ? 0.0001 : 0.01
+      if (!flight && Math.abs(value - target[k]) < epsilon) now[k] = target[k]
+      else {
+        now[k] = value
+        settling = true
+      }
+    }
     // Lift transitions across the perimeter wall before descending into the arena.
     const overWall = flight
       ? 44 * Math.sin(f * Math.PI) * clamp((200 - Math.min(a.r, target.r)) / 105)
@@ -83,8 +96,11 @@ export function navigator3d(el, camera, onTap, onMove) {
   function zoom(v) {
     cancel()
     target = limit({ ...target, r: target.r * v })
+    settling = true
   }
   function pan(dx, dy) {
+    const previousY = ridge(target.x, target.z)
+    settling = true
     let k = (target.r * 0.59) / innerHeight,
       theta = target.a
     const a = dx * k,
@@ -94,7 +110,7 @@ export function navigator3d(el, camera, onTap, onMove) {
       x: target.x - a * Math.cos(theta) - b * Math.sin(theta),
       z: target.z + a * Math.sin(theta) - b * Math.cos(theta),
     })
-    target.y = ridge(target.x, target.z) + clamp(target.r * 0.023, 1, 12)
+    target.y += ridge(target.x, target.z) - previousY
   }
   el.onwheel = (e) => {
     e.preventDefault()
@@ -102,11 +118,13 @@ export function navigator3d(el, camera, onTap, onMove) {
   }
   el.oncontextmenu = (e) => e.preventDefault()
   el.onpointerdown = (e) => {
+    if (pointers.size >= 2) return
     cancel()
+    if (!pointers.size && e.pointerType === 'touch') target = { ...now }
     el.setPointerCapture(e.pointerId)
     const p = [e.clientX, e.clientY]
     pointers.set(e.pointerId, { p, start: p })
-    dragged = pointers.size > 1
+    dragged = multi = pointers.size > 1
   }
   el.onpointermove = (e) => {
     const prev = pointers.get(e.pointerId)
@@ -114,20 +132,35 @@ export function navigator3d(el, camera, onTap, onMove) {
     const p = [e.clientX, e.clientY],
       dx = p[0] - prev.p[0],
       dy = p[1] - prev.p[1]
-    if (dist(p, prev.start) > 4) dragged = true
+    const touch = e.pointerType === 'touch'
+    if (!dragged && dist(p, prev.start) <= (touch ? 7 : 4)) return
+    dragged = true
     if (pointers.size === 2) {
-      let q = [...pointers.values()].find((k) => k !== prev)
-      if (q) {
-        zoom(dist(prev.p, q.p) / Math.max(dist(p, q.p), 0.1))
-        pan(dx * 0.5, dy * 0.5)
-      }
-    } else if (e.buttons === 2 || e.shiftKey || e.buttons === 4) pan(dx, dy)
-    else if (dragged) target = limit({ ...target, a: target.a - dx * 0.0056, h: target.h + dy * 0.004 })
+      const q = [...pointers.values()].find((k) => k !== prev).p
+      const before = target.r
+      zoom(Math.max(32, dist(prev.p, q)) / Math.max(32, dist(p, q)))
+      // Keep the ground near the gesture centre under the fingers during a pinch.
+      const factor = (before / target.r - 1) * 0.5
+      pan(
+        dx * 0.5 - (prev.p[0] + q[0] - innerWidth) * factor,
+        dy * 0.5 -
+          (prev.p[1] + q[1] - innerHeight + 2 * (camera.view?.enabled ? camera.view.offsetY : 0)) *
+            factor,
+      )
+    } else if (!multi) {
+      if (panMode || e.buttons === 2 || e.shiftKey || e.buttons === 4) pan(dx, dy)
+      else
+        target = limit({
+          ...target,
+          a: target.a - dx * 0.0056,
+          h: target.h + dy * (touch ? 0.003 : 0.004),
+        })
+    }
     prev.p = p
   }
-  el.onpointercancel = (e) => pointers.delete(e.pointerId)
+  el.onpointercancel = el.onlostpointercapture = (e) => pointers.delete(e.pointerId)
   el.onpointerup = (e) => {
-    if (!dragged && e.button === 0)
+    if (pointers.has(e.pointerId) && !dragged && e.button === 0)
       onTap(new Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2))
     pointers.delete(e.pointerId)
   }
@@ -150,6 +183,12 @@ export function navigator3d(el, camera, onTap, onMove) {
     },
     get orbit() {
       return orbit
+    },
+    get active() {
+      return !!flight || orbit || pointers.size > 0 || settling
+    },
+    setPan(enabled) {
+      panMode = enabled
     },
     get moving() {
       return !!flight

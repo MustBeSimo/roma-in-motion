@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { clamp, mix, smooth, night, wet, V, rnd, canvas, texture } from './model'
+import { mobile, clamp, mix, smooth, night, wet, V, rnd, canvas, texture } from './model'
 
 export function makeRenderer(canvasElement) {
   const gl = new T.WebGLRenderer({
@@ -17,9 +17,8 @@ export function makeRenderer(canvasElement) {
     sky = new T.HemisphereLight(0xfff9ec, 0xc7a78c, 1.24)
   scene.add(sky, sun, sun.target)
   sun.castShadow = true
-  const mobile = matchMedia('(max-width: 720px)').matches,
-    shadow = sun.shadow
-  shadow.mapSize.setScalar(mobile ? 2048 : 4096)
+  const shadow = sun.shadow
+  shadow.mapSize.setScalar(mobile ? 1024 : 4096)
   shadow.normalBias = 0.18
   shadow.bias = -0.00013
   const sc = shadow.camera
@@ -29,7 +28,8 @@ export function makeRenderer(canvasElement) {
   scene.add(world)
   scene.background = new T.Color(0xe2cbaa)
   scene.fog = new T.Fog(scene.background, 500, 1000)
-  let prev = -1
+  let prev = -1,
+    lastRadius = 0
   const dayTint = new T.Color('#fff4dc'),
     duskTint = new T.Color('#ffad63')
   function environment(hour, rain, lightning, aim, range, xray) {
@@ -40,8 +40,13 @@ export function makeRenderer(canvasElement) {
     wet.value = rain
     const az = mix(2.24, -2.48, clamp((hour - 5.7) / 14.7))
     const angle = 0.14 + 1.06 * Math.max(0, alt)
-    if (Math.abs(hour - prev) > 0.028 || sun.target.position.distanceTo(aim) > 64) {
-      const r = clamp(range * 0.83, 243, 698)
+    const r = clamp(range * (mobile ? 0.63 : 0.83), 243, 698)
+    if (
+      Math.abs(hour - prev) > (mobile ? 0.085 : 0.028) ||
+      sun.target.position.distanceTo(aim) > 64 ||
+      (mobile && Math.abs(lastRadius - r) > 100)
+    ) {
+      lastRadius = r
       Object.assign(sc, { left: -r, right: r, top: r, bottom: -r })
       sc.updateProjectionMatrix()
       sun.target.position.copy(aim)
@@ -95,6 +100,7 @@ export function makeRenderer(canvasElement) {
     depthTest: false,
     depthWrite: false,
     uniforms,
+    defines: { TAPS: mobile ? 4 : 12 },
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `varying vec2 v;
       uniform sampler2D source,depth;
@@ -109,9 +115,9 @@ export function makeRenderer(canvasElement) {
         float acc=0.,oc=0.;
         float fall=smoothstep(.26,.59,abs(v.y-.5))*clamp(range/200.,0.,1.);
         float rad=clamp(4.8*resolution.y/d,3.,33.);
-        for(int i=0;i<12;i++){
+        for(int i=0;i<TAPS;i++){
           dir=mat2(-.737,.676,-.676,-.737)*dir;
-          float stepSize=(float(i)+.45)/12.;
+          float stepSize=(float(i)+.45)/float(TAPS);
           vec2 off=dir*stepSize/resolution;
           float diff=d-z(v+off*rad);
           float weight=1.-smoothstep(1.5,7.,abs(diff));
@@ -119,9 +125,18 @@ export function makeRenderer(canvasElement) {
           acc+=weight;
           vec3 c=texture2D(source,v+off*8.).rgb;
           halo+=max(vec3(0.),c-.42);
+          #if TAPS > 4
           blur+=texture2D(source,v+off*3.*fall).rgb;
+          #endif
         }
+        #if TAPS > 4
         vec3 c=mix(original,blur/12.,fall*.84);
+        #else
+        vec3 c=original;
+        oc*=3.;
+        acc*=3.;
+        halo*=3.;
+        #endif
         c*=1.-clamp((oc+.29*(12.-acc))*.068,0.,.41)*(1.-metro*.83);
         c+=halo*(.009+amount*.096);
         float vign=1.-.42*dot(v-.5,v-.5);
@@ -133,14 +148,33 @@ export function makeRenderer(canvasElement) {
       }`,
   })
   post.add(new T.Mesh(new T.PlaneGeometry(2, 2), mat))
+  // Bound fill cost on high-DPI phones. Step down only after sustained slow
+  // interaction, never for a single expensive frame or the idle frame cap.
+  let pixelLimit = 1.7,
+    slowFrames = 0
+  function trackFrame(ms) {
+    if (!mobile || gl.getPixelRatio() <= 1 || pixelLimit <= 1 || ms > 500) return
+    slowFrames = Math.max(0, slowFrames + (ms > 36 ? 1 : -1))
+    if (slowFrames >= 14) {
+      slowFrames = 0
+      pixelLimit = Math.max(1, gl.getPixelRatio() - 0.35)
+      size()
+    }
+  }
   function size() {
     const w = innerWidth,
       h = innerHeight,
-      p = Math.min(devicePixelRatio, Math.max(1, Math.min(2, 2250 / w)))
+      p = mobile
+        ? Math.min(devicePixelRatio, pixelLimit, Math.sqrt(900000 / (w * h)))
+        : Math.min(devicePixelRatio, Math.max(1, Math.min(2, 2250 / w)))
     gl.setPixelRatio(p)
     gl.setSize(w, h, false)
     camera.aspect = w / h
-    camera.updateProjectionMatrix()
+    // Keep the camera target in the usable area above the phone controls.
+    if (mobile && !document.body.classList.contains('expanded')) {
+      const lift = h <= 560 && w >= 540 ? 24 : Math.min(h * 0.08, 48)
+      camera.setViewOffset(w, h, 0, lift, w, h)
+    } else camera.clearViewOffset()
     let size = gl.getDrawingBufferSize(uniforms.resolution.value)
     frame.setSize(size.x, size.y)
   }
@@ -160,7 +194,7 @@ export function makeRenderer(canvasElement) {
     gl.setRenderTarget(null)
     gl.render(post, screen)
   }
-  return { camera, gl, scene, world, draw, environment }
+  return { camera, gl, scene, world, draw, environment, trackFrame, size }
 }
 
 export function glow(parent, p, color, size) {
