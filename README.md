@@ -1,0 +1,50 @@
+# Roma in Motion
+
+**Created by [Simone Leonelli](https://github.com/MustBeSimo)**
+
+[Explore the interactive map](https://mustbesimo.github.io/roma-in-motion/) · [Download the standalone HTML](https://github.com/MustBeSimo/roma-in-motion/raw/refs/heads/main/docs/index.html)
+
+[![An aerial view of the Colosseum at golden hour](docs/preview.jpg)](https://mustbesimo.github.io/roma-in-motion/)
+
+Explore one square kilometre of Rome around the Colosseum. Choose **Camera → Play flythrough** to see a full day in a single 28-second shot. The tour includes a brief lightning flash.
+
+- Drag to orbit, scroll to zoom and right-drag to pan. Pinch or pan with two fingers on touchscreens.
+- Select a landmark or building for its height, floors, year and OpenStreetMap record. Approximate values carry an ≈ mark. A dash indicates unavailable or inapplicable data.
+- Choose **Layers → Underground metro** to see Metro B and C. Use **Camera** to visit the arena, Arch of Constantine, Roman Forum or full district.
+- Play or scrub the daylight cycle. **Storm** turns on rain and lightning. Press H to hide the interface, or Home to reset the camera.
+
+## Two ways to run it
+
+**GitHub Pages** serves [docs/index.html](docs/index.html). The complete scene, renderer, map data, fonts and controls fit into that one file. It also works from disk in a WebGL 2 browser. The only external data request is for recent [Roma Servizi per la Mobilità road notices](https://romamobilita.it/infomobilita/infomobilita/) mentioning mapped streets. A match may cover a longer road or a future event. Open the original notice for details.
+
+**The local server** adds live, time-stamped public transport vehicle positions. Rome's [GTFS Realtime feed](https://romamobilita.it/sistemi-e-tecnologie/open-data/) requires a server-side fetch. The viewer polls once per minute and drops stale observations. The number of vehicles within the square varies. Private cars and metro trains are simulated in both editions. Where consecutive odometer samples are available, the local edition uses them to influence simulated speeds on matching road segments.
+
+Use Node.js 22.12 or newer. From the project folder, run
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open [the local map](http://127.0.0.1:41783/). After the initial build, macOS users can also double-click `Open Rome.command`. Stop the local server with Control-C.
+
+## Development and verification
+
+- `npm run dev` runs Vite with the two read-only traffic endpoints.
+- `npm run build` builds the local viewer, bundles the local Node server and writes the single-file Pages edition. Commit the regenerated `docs/index.html` with source changes. Pages publishes from `main /docs`.
+- `node scripts/check-pages.mjs` exercises the standalone file in Chrome. Pass a URL as its first argument to test a deployed build.
+- With the local server running, `npm test` tests map interactions, the tour, a phone-sized viewport and two live feed timestamps. The live check requires internet access and current data from Rome.
+- `npm run render` captures the continuous tour with Chrome and FFmpeg to `renders/Rome.mp4` at 1920 × 1080, 30 fps. The file is generated locally.
+
+## Map data and modelling
+
+[Map data](public/roma.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Snapshot taken on 12 December 2026 UTC. The projection is centred at 41.89021° N, 12.49232° E. The extract is clipped to ±500 metres on both axes.
+
+The scene uses 1,259 building and ruin polygons, 254 mapped trees, additional planting in mapped green areas, 258 road segments, pedestrian routes, tram tracks and underground rail alignments. The 3D surfaces, terrain, facade details, illumination, train depths and untagged building dimensions are illustrative. The camera clock drives a visual daylight cycle. It does not set the timestamps on mobility data.
+
+The [Colosseum](https://www.openstreetmap.org/relation/1834818) uses the height of its [outer wall](https://www.openstreetmap.org/relation/1834827) and four [architectural tiers](https://www.turismoroma.it/en/node/1155). The arches of [Constantine](https://www.openstreetmap.org/way/23590989) and [Titus](https://www.openstreetmap.org/way/23913953) use their mapped dimensions and dates. Architectural references include the archaeological park's descriptions of the [Basilica of Maxentius](https://colosseo.it/en/marvels/basilica-of-maxentius/) and [Temple of Venus and Roma](https://colosseo.it/en/marvels/temple-of-venus-and-roma/).
+
+To prepare a new snapshot, place an OSM API map JSON response at `source/tile.json` using the bounding box in the `source` field of `public/roma.json`. Update the retrieval date in `scripts/prepare.py` and the About card. With Python 3.13 and the packages in `scripts/requirements.txt`, run `python scripts/prepare.py`, then rebuild. The checked-in extract is sufficient for normal use.
+
+The renderer uses Three.js. Icons are from Lucide. Fonts are Manrope and IBM Plex Mono. The local feed reader uses protobuf.js and the [GTFS Realtime schema](https://github.com/google/transit/tree/master/gtfs-realtime/proto). See [third-party notices](licenses/).

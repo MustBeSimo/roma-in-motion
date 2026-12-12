@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+__pycache__/
+.DS_Store
+*.log
+.ruff_cache/
+renders/
+source/
+dist/
+scripts/rome-server.mjs
+.env*
+*.zip

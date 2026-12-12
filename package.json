@@ -1,0 +1,32 @@
+{
+  "name": "roma-in-motion",
+  "version": "1.0.0",
+  "description": "A 1 km² interactive WebGL map of the Colosseum and central Rome.",
+  "scripts": {
+    "test": "node scripts/verify.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/server-build.mjs && node scripts/pages.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "start": "node scripts/rome-server.mjs",
+    "render": "node scripts/film.mjs"
+  },
+  "keywords": [],
+  "author": "Simone Leonelli",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "lucide": "^1.91.0",
+    "protobufjs": "^8.8.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "vite": "^7.3.8"
+  },
+  "private": true,
+  "homepage": "https://mustbesimo.github.io/roma-in-motion/",
+  "repository": "github:MustBeSimo/roma-in-motion"
+}
