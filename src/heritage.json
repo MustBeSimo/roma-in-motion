@@ -1,0 +1,479 @@
+{
+  "features": {
+    "node/13119048948": "Q622438",
+    "relation/13162787": "Q599035",
+    "relation/13353050": "Q679665",
+    "relation/13402580": "Q285196",
+    "relation/13402598": "Q2767155",
+    "relation/1765420": "Q21968175",
+    "relation/1765429": "Q786489",
+    "relation/1805354": "Q1234446",
+    "relation/1805355": "Q2484732",
+    "relation/1807295": "Q748459",
+    "relation/1826131": "Q675513",
+    "relation/1834818": "Q10285",
+    "relation/1836975": "Q969344",
+    "relation/1836976": "Q787605",
+    "relation/1841077": "Q1232346",
+    "relation/1841078": "Q371921",
+    "relation/1841086": "Q3585359",
+    "relation/1841087": "Q1091640",
+    "relation/1841089": "Q338397",
+    "relation/1841090": "Q752555",
+    "relation/1841091": "Q430792",
+    "relation/1841164": "Q675513",
+    "relation/1841167": "Q1456939",
+    "relation/1854238": "Q3629734",
+    "relation/1854239": "Q3661201",
+    "relation/1854240": "Q167124",
+    "relation/1857985": "Q3330361",
+    "relation/1894844": "Q1232473",
+    "relation/1899639": "Q686911",
+    "relation/1899643": "Q5246424",
+    "relation/1899644": "Q605721",
+    "relation/1900747": "Q124309665",
+    "relation/326080": "Q385910",
+    "way/134473677": "Q3884778",
+    "way/134473679": "Q3884876",
+    "way/134473733": "Q3884818",
+    "way/140264232": "Q3868486",
+    "way/140343163": "Q76998386",
+    "way/140383956": "Q3673872",
+    "way/1427272837": "Q27890577",
+    "way/157407146": "Q2095195",
+    "way/157407150": "Q1581615",
+    "way/201882369": "Q542070",
+    "way/201942840": "Q599035",
+    "way/201944797": "Q599035",
+    "way/201972048": "Q3673694",
+    "way/202027320": "Q3585380",
+    "way/202880841": "Q1536044",
+    "way/23590989": "Q5786",
+    "way/23913953": "Q723887",
+    "way/348410738": "Q911564",
+    "way/375936632": "Q1586946",
+    "way/44449059": "Q1088101",
+    "way/52721562": "Q1663278",
+    "way/709011412": "Q1570519"
+  },
+  "places": {
+    "Q10285": {
+      "commons": "Colosseum",
+      "en": "Colosseum",
+      "intro": "ancient Roman amphitheatre, a landmark of Rome, Italy",
+      "it": "Colosseo",
+      "local": "Colosseo",
+      "materials": "Roman travertine, tuff, concrete",
+      "name": "Colosseum",
+      "style": "ancient Roman architecture"
+    },
+    "Q1088101": {
+      "commons": "Santi Gioacchino e Anna ai Monti (Rome)",
+      "en": "Santi Gioacchino e Anna ai Monti",
+      "intro": "church",
+      "it": "Chiesa dei Santi Gioacchino e Anna ai Monti",
+      "local": "chiesa dei Santi Gioacchino e Anna ai Monti",
+      "name": "Santi Gioacchino e Anna ai Monti",
+      "style": "baroque architecture"
+    },
+    "Q1091640": {
+      "architect": "Carlo Lambardi",
+      "commons": "Santa Francesca Romana (Rome)",
+      "en": "Santa Francesca Romana",
+      "intro": "church in Rome, next to the Roman Forum",
+      "it": "Basilica di Santa Francesca Romana",
+      "local": "basilica di Santa Francesca Romana",
+      "name": "Santa Francesca Romana",
+      "style": "Romanesque architecture"
+    },
+    "Q1232346": {
+      "commons": "Arch of Augustus (Rome)",
+      "en": "Arch of Augustus, Rome",
+      "intro": "former triumphal arch in Rome, Italy",
+      "it": "Arco di Augusto (Foro Romano)",
+      "local": "Arco di Augusto",
+      "name": "Arch of Augustus"
+    },
+    "Q1232473": {
+      "commons": "Ludus Magnus",
+      "en": "Ludus Magnus",
+      "intro": "arena",
+      "it": "Ludus Magnus",
+      "name": "Ludus Magnus"
+    },
+    "Q1234446": {
+      "commons": "Septizonium",
+      "en": "Septizodium",
+      "intro": "water fountain",
+      "it": "Settizonio",
+      "local": "Settizonio",
+      "name": "Septizodium",
+      "style": "ancient Roman architecture"
+    },
+    "Q124309665": {
+      "commons": "Parco archeologico del Celio",
+      "intro": "archaeological park in Rome",
+      "it": "Parco archeologico del Celio",
+      "name": "Parco archeologico del Celio"
+    },
+    "Q1456939": {
+      "commons": "Temple of Peace (Rome)",
+      "en": "Temple of Peace, Rome",
+      "intro": "Temple dedicated to the goddess Pax in ancient Rome",
+      "it": "Tempio della Pace",
+      "local": "Tempio della Pace",
+      "name": "Temple of Peace"
+    },
+    "Q1536044": {
+      "commons": "Santi Quattro Coronati (Rome)",
+      "en": "Santi Quattro Coronati",
+      "intro": "church",
+      "it": "Basilica dei Santi Quattro Coronati",
+      "local": "basilica dei Santi Quattro Coronati",
+      "name": "Santi Quattro Coronati"
+    },
+    "Q1570519": {
+      "commons": "Colossus of Nero",
+      "en": "Colossus of Nero",
+      "intro": "lost colossal bronze statue of Nero in Rome",
+      "it": "Colosso di Nerone",
+      "local": "Colosso di Nerone",
+      "materials": "bronze",
+      "name": "Colossus of Nero"
+    },
+    "Q1581615": {
+      "architect": "Orazio Torriani",
+      "commons": "San Francesco di Paola (Rome)",
+      "en": "San Francesco di Paola ai Monti",
+      "intro": "church",
+      "it": "Chiesa di San Francesco di Paola (Roma)",
+      "local": "chiesa di San Francesco di Paola",
+      "name": "San Francesco di Paola ai Monti",
+      "style": "baroque architecture"
+    },
+    "Q1586946": {
+      "commons": "Basilica dei santi Giovanni e Paolo al Celio",
+      "en": "Santi Giovanni e Paolo al Celio",
+      "intro": "titular church in Rome",
+      "it": "Basilica dei Santi Giovanni e Paolo (Roma)",
+      "local": "basilica dei Santi Giovanni e Paolo",
+      "name": "Basilica of Saints John and Paul on the Caelian Hill",
+      "style": "Early Christian architecture, Romanesque architecture, baroque architecture"
+    },
+    "Q1663278": {
+      "commons": "San Martino ai Monti (Rome)",
+      "en": "San Martino ai Monti",
+      "intro": "church building in Rome, Italy",
+      "it": "Basilica dei Santi Silvestro e Martino ai Monti",
+      "local": "basilica dei Santi Silvestro e Martino ai Monti",
+      "name": "San Martino ai Monti",
+      "style": "baroque architecture"
+    },
+    "Q167124": {
+      "commons": "San Bonaventura al Palatino (Rome)",
+      "en": "San Bonaventura al Palatino",
+      "intro": "church in Rome",
+      "it": "Chiesa di San Bonaventura al Palatino",
+      "local": "chiesa di San Bonaventura al Palatino",
+      "name": "San Bonaventura al Palatino",
+      "style": "baroque architecture"
+    },
+    "Q2095195": {
+      "architect": "Giacomo della Porta",
+      "commons": "Santa Maria ai Monti (Rome)",
+      "en": "Santa Maria ai Monti",
+      "intro": "titular church in Rome",
+      "it": "Chiesa di Santa Maria ai Monti",
+      "local": "chiesa di Santa Maria ai Monti",
+      "name": "Santa Maria ai Monti",
+      "style": "baroque architecture"
+    },
+    "Q21968175": {
+      "commons": "Antiquarium of the Forum Romanum",
+      "intro": "museum in Italy",
+      "it": "Antiquarium Forense",
+      "local": "Antiquarium forense",
+      "name": "Antiquarium Forense"
+    },
+    "Q2484732": {
+      "commons": "Palatine stadium",
+      "intro": "archaeological site in Rome, Italy",
+      "it": "Stadio palatino",
+      "local": "Stadio palatino",
+      "name": "Palatine stadium"
+    },
+    "Q2767155": {
+      "intro": "house in Rome",
+      "it": "Domus Publica",
+      "name": "Domus Publica"
+    },
+    "Q27890577": {
+      "commons": "Torre Annibaldi (Rome)",
+      "local": "torre degli Annibaldi",
+      "name": "Torre Annibaldi (Rome)"
+    },
+    "Q285196": {
+      "commons": "House of the Vestals (Rome)",
+      "en": "House of the Vestals",
+      "intro": "archaeological site in Rome, Italy",
+      "it": "Casa delle Vestali",
+      "local": "Casa delle Vestali",
+      "name": "House of the Vestals"
+    },
+    "Q3330361": {
+      "commons": "Antiquarium del Palatino (Rome)",
+      "en": "Palatine Museum",
+      "intro": "museum in Rome, Italy",
+      "it": "Antiquarium del Palatino",
+      "local": "Antiquarium del Palatino",
+      "name": "Palatine Museum"
+    },
+    "Q338397": {
+      "commons": "Temple of Romulus (Rome)",
+      "intro": "building near the Forum Romanum, Italy",
+      "it": "Tempio del Divo Romolo",
+      "local": "Tempio del Divo Romolo",
+      "name": "Temple of Romulus"
+    },
+    "Q3585359": {
+      "commons": "San Lorenzo in Miranda",
+      "intro": "church in Rome, Italy",
+      "it": "Chiesa di San Lorenzo in Miranda",
+      "local": "chiesa di San Lorenzo in Miranda",
+      "name": "San Lorenzo in Miranda",
+      "style": "Baroque"
+    },
+    "Q3585380": {
+      "commons": "San Salvatore ai Monti (Rome)",
+      "intro": "church building in Rome, Italy",
+      "it": "Chiesa di San Salvatore ai Monti",
+      "local": "chiesa di San Salvatore ai Monti",
+      "name": "Church of San Salvatore ai Monti",
+      "style": "baroque architecture"
+    },
+    "Q3629734": {
+      "commons": "Aula Isiaca",
+      "intro": "ancient building in Rome",
+      "it": "Aula Isiaca",
+      "local": "Aula Isiaca",
+      "name": "Aula Isiaca",
+      "style": "Second Style"
+    },
+    "Q3661201": {
+      "commons": "Casa dei Grifi (Rome)",
+      "intro": "domus of the Roman republican period now obscured beneath the palace of the emperor Domitian. The wall decorations demonstrate the transition from the First to the Second Pompeian style",
+      "it": "Casa dei Grifi",
+      "name": "Casa dei Grifi"
+    },
+    "Q3673694": {
+      "commons": "Santa Maria del Buon Consiglio (rione Monti)",
+      "intro": "church building in Rome, Italy",
+      "it": "Chiesa di Santa Maria del Buon Consiglio (Roma)",
+      "local": "chiesa di Santa Maria del Buon Consiglio",
+      "name": "Santa Maria del Buon Consiglio"
+    },
+    "Q3673872": {
+      "architect": "Francesco Fontana",
+      "commons": "Santa Maria ad nives (Rome)",
+      "intro": "church building in Rome, Italy",
+      "it": "Chiesa di Santa Maria della Neve al Colosseo",
+      "local": "chiesa di Santa Maria della Neve al Colosseo",
+      "name": "Santa Maria ad nives",
+      "style": "baroque architecture"
+    },
+    "Q371921": {
+      "commons": "Basilica of Maxentius and Constantine (Rome)",
+      "en": "Basilica of Maxentius",
+      "intro": "ancient building in the Roman Forum, Rome",
+      "it": "Basilica di Massenzio",
+      "local": "basilica di Massenzio",
+      "name": "Basilica of Maxentius"
+    },
+    "Q385910": {
+      "architect": "Carlo Fontana",
+      "commons": "San Clemente (Rome)",
+      "en": "San Clemente, Rome",
+      "intro": "Minor Roman Catholic basilica in Rome",
+      "it": "Basilica di San Clemente al Laterano",
+      "local": "basilica di San Clemente al Laterano",
+      "name": "Basilica of San Clemente",
+      "style": "Romanesque architecture"
+    },
+    "Q3868486": {
+      "intro": "museum in Italy",
+      "it": "Museo tipologico internazionale del presepio Angelo Stefanucci",
+      "name": "Museo tipologico internazionale del presepio Angelo Stefanucci"
+    },
+    "Q3884778": {
+      "commons": "Oratorio di Sant'Andrea (Rome)",
+      "intro": "building in Rome, Italy",
+      "it": "Oratorio di Sant'Andrea al Celio",
+      "local": "oratorio di Sant'Andrea al Celio",
+      "name": "Oratorio di Sant'Andrea"
+    },
+    "Q3884818": {
+      "commons": "Oratorio di Santa Barbara (Rome)",
+      "intro": "building in Rome, Italy",
+      "it": "Oratorio di Santa Barbara al Celio",
+      "local": "oratorio di Santa Barbara al Celio",
+      "name": "Oratorio di Santa Barbara"
+    },
+    "Q3884876": {
+      "commons": "Oratorio di Santa Silvia (Rome)",
+      "intro": "building in Rome, Italy",
+      "it": "Oratorio di Santa Silvia al Celio",
+      "local": "oratorio di Santa Silvia al Celio",
+      "name": "Oratorio di Santa Silvia"
+    },
+    "Q430792": {
+      "commons": "Temple of Venus and Rome (Rome)",
+      "en": "Temple of Venus and Roma",
+      "intro": "Located on the Velian Hill, between the eastern edge of the Forum Romanum and the Colosseum, in Rome, it was dedicated to the goddesses Venus Felix (\"Venus the Bringer of Good Fortune\") and Roma Aeterna (\"Eternal Rome\")",
+      "it": "Tempio di Venere e Roma",
+      "local": "Tempio di Venere e Roma",
+      "name": "Temple of Venus and Roma"
+    },
+    "Q5246424": {
+      "architect": "Filippo Raguzzini",
+      "commons": "Santi Quirico e Giulitta (Rome)",
+      "en": "Santi Quirico e Giulitta",
+      "intro": "church building in Rome, Italy",
+      "it": "Chiesa dei Santi Quirico e Giulitta (Roma)",
+      "local": "chiesa dei Santi Quirico e Giulitta",
+      "name": "Santi Quirico e Giulitta",
+      "style": "baroque architecture"
+    },
+    "Q542070": {
+      "commons": "San Pietro in Vincoli (Rome)",
+      "en": "San Pietro in Vincoli",
+      "intro": "church in Rome",
+      "it": "Basilica di San Pietro in Vincoli",
+      "local": "basilica di San Pietro in Vincoli",
+      "name": "San Pietro in Vincoli",
+      "style": "Renaissance architecture"
+    },
+    "Q5786": {
+      "commons": "Arch of Constantine (Rome)",
+      "en": "Arch of Constantine",
+      "intro": "triumphal arch in Rome",
+      "it": "Arco di Costantino",
+      "local": "Arco di Costantino",
+      "materials": "spolia, marble",
+      "name": "Arch of Constantine"
+    },
+    "Q599035": {
+      "architect": "Apollodorus of Damascus",
+      "commons": "Baths of Traianus",
+      "en": "Baths of Trajan",
+      "intro": "massive thermae, a bathing and leisure complex, built in ancient Rome starting from 104 AD and dedicated during the Kalends of July in 109.",
+      "it": "Terme di Traiano",
+      "local": "Terme di Traiano",
+      "name": "Baths of Trajan"
+    },
+    "Q605721": {
+      "commons": "Tor dei Conti",
+      "en": "Torre dei Conti",
+      "intro": "tower in Roma, Italy",
+      "it": "Torre dei Conti",
+      "name": "Torre dei Conti"
+    },
+    "Q622438": {
+      "commons": "Domus Aurea",
+      "en": "Domus Aurea",
+      "intro": "domus, palace of Roman emperor Nero, \"Golden house\"",
+      "it": "Domus Aurea",
+      "name": "Domus Aurea",
+      "style": "ancient Roman architecture"
+    },
+    "Q675513": {
+      "commons": "Santi Cosma e Damiano (Rome)",
+      "en": "Santi Cosma e Damiano, Rome",
+      "intro": "church",
+      "it": "Basilica dei Santi Cosma e Damiano",
+      "local": "basilica dei Santi Cosma e Damiano",
+      "name": "Santi Cosma e Damiano",
+      "style": "early Christian art"
+    },
+    "Q679665": {
+      "commons": "Temple of Mars the Avenger, Rome",
+      "en": "Temple of Mars Ultor",
+      "intro": "Roman temple of the Corinthian order vowed by Octavian in 42 BCE and completed in 2 BCE, centerpiece of the Forum of Augustus",
+      "it": "Tempio di Marte Ultore",
+      "local": "Tempio di Marte Ultore",
+      "name": "Temple of Mars Ultor"
+    },
+    "Q686911": {
+      "commons": "Forum Nervae",
+      "en": "Forum of Nerva",
+      "intro": "archaeological site in Rome, Italy",
+      "it": "Foro di Nerva",
+      "local": "Foro di Nerva",
+      "name": "Forum Nervae"
+    },
+    "Q723887": {
+      "commons": "Arch of Titus (Rome)",
+      "en": "Arch of Titus",
+      "intro": "triumphal arch in Rome (constructed c. 81 AD)",
+      "it": "Arco di Tito",
+      "local": "Arco di Tito",
+      "name": "Arch of Titus"
+    },
+    "Q748459": {
+      "architect": "Giovanni Battista Soria",
+      "commons": "San Gregorio al Celio (Rome)",
+      "en": "San Gregorio Magno al Celio",
+      "intro": "church in Rome",
+      "it": "Chiesa di San Gregorio al Celio",
+      "local": "chiesa di San Gregorio al Celio",
+      "name": "San Gregorio Magno al Celio",
+      "style": "baroque architecture"
+    },
+    "Q752555": {
+      "commons": "Temple of Antoninus and Faustina (Rome)",
+      "en": "Temple of Antoninus and Faustina",
+      "intro": "2nd century Roman temple in Rome which was later converted into a Roman Catholic church, the Chiesa di San Lorenzo in Miranda or simply \"San Lorenzo in Miranda\"",
+      "it": "Tempio di Antonino e Faustina",
+      "local": "tempio di Antonino e Faustina",
+      "name": "Temple of Antoninus and Faustina"
+    },
+    "Q76998386": {
+      "intro": "former archaeological museum in Rome",
+      "it": "Antiquarium comunale del Celio",
+      "local": "Antiquarium comunale del Celio",
+      "name": "Municipal Antiquarium"
+    },
+    "Q786489": {
+      "commons": "Regia (Rome)",
+      "en": "Regia",
+      "intro": "Royal palace and temple in ancient Rome",
+      "it": "Regia (Roma)",
+      "name": "Regia"
+    },
+    "Q787605": {
+      "commons": "San Sebastiano al Palatino (Rome)",
+      "en": "San Sebastiano al Palatino",
+      "intro": "church",
+      "it": "Chiesa di San Sebastiano al Palatino",
+      "local": "chiesa di San Sebastiano al Palatino",
+      "name": "San Sebastiano al Palatino",
+      "style": "baroque architecture"
+    },
+    "Q911564": {
+      "architect": "Carlo Maderno",
+      "commons": "Santa Lucia in Selci (Rome)",
+      "en": "Santa Lucia in Selci",
+      "intro": "Ancient Roman Catholic church in Rome, Italy",
+      "it": "Chiesa di Santa Lucia in Selci",
+      "local": "chiesa di Santa Lucia in Selci",
+      "name": "Santa Lucia in Selci",
+      "style": "baroque architecture"
+    },
+    "Q969344": {
+      "commons": "Vigna Barberini - Elagabalium",
+      "en": "Elagabalium",
+      "intro": "temple built by the Roman emperor Elagabalus",
+      "it": "Elagabalium",
+      "name": "Elagabalium"
+    }
+  }
+}

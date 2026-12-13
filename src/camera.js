@@ -3,8 +3,13 @@ import { Vector2 } from 'three'
 
 export const presets = [
   ['Colosseum', 'Landmark', -2.61, 0.58, 425, 0, 0, 12],
+  ['Outer arcades', 'Columns3', -2.64, 0.115, 102, -32, -54, 20],
+  ['Hypogeum', 'Scan', -2.28, 1.18, 88, -5, -2, 3],
   ['Inside the arena', 'Scan', 1.18, 0.18, 64, 0, 0, 21],
   ['Arch of Constantine', 'Columns3', 0.13, 0.36, 115, -137, 50, 9],
+  ['Arch of Titus', 'Columns3', 1.175, 0.19, 61, -310.04, -51.34, 7.5],
+  ['Basilica of Maxentius', 'Columns3', -0.42, 0.22, 166, -322, -198, 13],
+  ['Temple of Venus and Rome', 'Landmark', 1.2, 0.38, 113, -204, -68, 9],
   ['Roman Forum', 'Castle', 0.79, 0.86, 452, -246, -85, 10],
   ['Overhead', 'Map', 0, 1.554, 1050, 0, 0, 0],
   ['Full district · 1 km²', 'Layers', -0.37, 1.14, 2540, -20, 54, 0],
@@ -12,10 +17,10 @@ export const presets = [
 
 export function navigator3d(el, camera, onTap, onMove) {
   const fit = () => Math.max(1, (1.04 * innerHeight) / innerWidth)
-  const point = ([, , a, h, r, x, z, y]) => ({
+  const point = ([name, , a, h, r, x, z, y]) => ({
     a,
     h,
-    r: r === 64 ? r : r * fit(),
+    r: name === 'Inside the arena' ? r : r * (name === 'Outer arcades' ? Math.min(fit(), 1.38) : fit()),
     x,
     z,
     y: y + ridge(x, z),

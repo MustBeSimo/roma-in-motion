@@ -1,3 +1,4 @@
+import { directory, reading } from './guide'
 import { getNotices } from './notices'
 import * as T from 'three'
 import {
@@ -28,6 +29,7 @@ import {
   Car,
   BusFront,
   Scan,
+  BookOpen,
   Orbit,
   Move,
   Focus,
@@ -71,6 +73,7 @@ const icons = {
   Car,
   BusFront,
   Scan,
+  BookOpen,
   Orbit,
   Move,
   Focus,
@@ -166,6 +169,7 @@ for (let [id, name, x, z, year] of data.sights) {
   })
 }
 targets.push(forum(world, sights))
+const places = directory(data, sights)
 const pins = []
 function pin(f, txt, symbol, pos, cls = '', action = () => select(f)) {
   let el = document.createElement('button')
@@ -175,7 +179,8 @@ function pin(f, txt, symbol, pos, cls = '', action = () => select(f)) {
   el.hidden = true
   $('labels').append(el)
   let item = { el, f, pos, cls, width: 0 }
-  pins.push(item)
+  if (cls === 'located') pins.unshift(item)
+  else pins.push(item)
   return item
 }
 const main = sights.get('relation/1834818')
@@ -214,18 +219,56 @@ function tap(p) {
   select(sights.get(b.id) || b)
 }
 const closeBtn = '<button class="close" title="Close" aria-label="Close">' + icon('X') + '</button>'
+// Mark the selected feature even when it has no permanent landmark pin.
+let guidePin
+function clearGuidePin() {
+  if (!guidePin) return
+  guidePin.el.remove()
+  pins.splice(pins.indexOf(guidePin), 1)
+  guidePin = null
+}
+function focusPlace(f) {
+  clearGuidePin()
+  if (!sights.has(f.id)) {
+    const [x, z] = f.c
+    const name = places.find((entry) => entry.f === f)?.name || f.name
+    if (name) {
+      guidePin = pin(
+        f,
+        name,
+        'MapPin',
+        V(x, ridge(x, z) + (f.height ?? f.modelHeight ?? 5), z),
+        'located',
+      )
+    }
+  }
+  if (state.metro) setLayer('metro', false, false)
+  const index = presets.findIndex(([title]) => title === f.label)
+  if (index >= 0) map.preset(index)
+  else
+    map.focus(
+      ...f.c,
+      ((f.height ?? f.modelHeight) || 8) * 0.45,
+      f.range || Math.max(98, Math.sqrt(f.area || 1800) * 4.7),
+    )
+}
 function select(f) {
   hidePanel()
   selected = f
   card.hidden = !f
   $('dismiss').hidden = !f
   card.scrollTop = 0
-  if (!f) return
+  if (!f) {
+    card.replaceChildren()
+    return
+  }
   const height = f.height ?? f.modelHeight,
     levels = f.levels ?? f.modelLevels
   const y = f.year?.replace(/^0+/, '').replace('~', 'c. ')
+  const guide = reading(f, esc, link)
   const label =
     f.label ||
+    guide?.title ||
     f.name ||
     (f.ruin ? 'Roman ruins' : f.kind === 'yes' ? 'Building' : f.kind[0].toUpperCase() + f.kind.slice(1))
   let details =
@@ -237,16 +280,38 @@ function select(f) {
           ? '≈ Estimated from the footprint or building type.'
           : ''
   if (!y || !levels || !height) details += ' A dash means the value is unavailable or inapplicable.'
+  card.classList.toggle('heritage', !!guide)
+  const tours =
+    f === main
+      ? '<div class="details-views">' +
+        ['Outer arcades', 'Inside the arena', 'Hypogeum']
+          .map((n) => '<button data-view="' + n + '">' + n + '</button>')
+          .join('') +
+        '</div>'
+      : ''
   card.innerHTML =
     closeBtn +
     `<small>${icon(f.symbol || 'Building2')}${esc(f.type || 'OpenStreetMap')}</small><h2>${esc(label)}</h2>
-  <div class="metrics"><div><span>Height</span><b>${height ? (f.height ? '' : '≈ ') + height + ' m' : '—'}</b></div><div><span>Floors</span><b>${levels ? (f.levels ? '' : '≈ ') + levels : '—'}</b></div><div><span>Year built</span><b>${y ? esc(y) + (/^([0-9]{1,3}|c\. \d{1,3})$/.test(y) ? ' AD' : '') : '—'}</b></div></div>
-  <p>${details}</p><div class="focus">${link('https://www.openstreetmap.org/' + f.id, 'OpenStreetMap')}<button id="focus">${icon('Focus')} Focus</button></div>`
+  <div class="metrics"><div><span>Height</span><b>${height ? (f.height ? '' : '≈ ') + height + ' m' : '—'}</b></div><div><span>Floors</span><b>${levels ? (f.levels ? '' : '≈ ') + levels : '—'}</b></div><div><span>${f === main ? 'Opened' : 'Year built'}</span><b>${y ? esc(y) + (/^([0-9]{1,3}|c\. \d{1,3})$/.test(y) ? ' AD' : '') : '—'}</b></div></div>
+  ${guide ? '<p class="lead">' + guide.intro + '</p>' : ''}
+  ${tours}
+  <div class="focus">${link('https://www.openstreetmap.org/' + f.id, 'OpenStreetMap')}<button id="focus">${icon('Focus')} Focus</button></div>
+  ${guide ? '<details class="read"><summary>' + icon('BookOpen') + ' History & sources ' + icon('ChevronDown') + '</summary>' + guide.more + '</details>' : ''}
+  ${details ? '<p class="estimate">' + details + '</p>' : ''}`
   card.querySelector('.close').onclick = () => select(null)
+  card.querySelectorAll('[data-view]').forEach(
+    (el) =>
+      (el.onclick = () => {
+        if (state.metro) setLayer('metro', false, false)
+        map.preset(presets.findIndex(([title]) => title === el.dataset.view))
+        select(null)
+      }),
+  )
+  card.querySelector('details')?.addEventListener('toggle', () => {
+    card.scrollTop = 0
+  })
   click('focus', () => {
-    if (f === main) map.preset(0)
-    else if (f.id === 'way/23590989') map.preset(2)
-    else map.focus(...f.c, (height || 8) * 0.45, f.range || Math.max(98, Math.sqrt(f.area) * 4.7))
+    focusPlace(f)
     if (touchLayout.matches) select(null)
   })
 }
@@ -277,16 +342,27 @@ function menu() {
   let items = [],
     html = ''
   const row = (ico, title, sub, fn, toggle) => items.push({ ico, title, sub, fn, toggle })
-  if (opened === 'about') {
+  if (opened === 'guide') {
+    html =
+      '<h3>Landmark guide</h3><input id="lookup" type="search" autocomplete="off" placeholder="Search in English or Italian" aria-label="Find a landmark"><small id="results" aria-live="polite"></small>'
+    for (const { f, name, sub } of places) {
+      row(f.symbol || 'MapPin', name, sub !== name ? sub : '', () => {
+        focusPlace(f)
+        select(f)
+      })
+    }
+  } else if (opened === 'about') {
     html = `<h3>Roma in Motion · 1 km²</h3><p>Created by Simone Leonelli</p><p>Drag to orbit, scroll to zoom and right-drag to pan. On a phone, choose Rotate or Pan for one-finger drags. Pinch to zoom or slide two fingers to pan. Select a landmark or building for its record.</p><hr>
     <p>${data.buildings.length.toLocaleString('en-US')} mapped building and ruin footprints. ${data.trees.filter((t) => t[2]).length} mapped trees, with extra planting in green areas. Architecture, terrain, tunnel depths, weather and sunlight are illustrative.</p>
     <p>Map snapshot · 12 Dec 2026<br>${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors')}<br>${link(mapUrl, 'Map data · ODbL 1.0')}</p>
+    <p>The Guide joins map features to ${link('https://www.wikidata.org/wiki/Wikidata:Licensing', 'Wikidata · CC0')}. Select a place, then open History &amp; sources for further reading. Architectural details are illustrative.</p>
     <p>Mobility data · ${feedLink}<br>Cars and metro train movements are simulated.</p>`
   } else if (opened === 'views') {
     html = '<h3>Camera presets</h3>'
     presets.forEach(([txt, s], i) =>
       row(s, txt, '', () => {
         hidePanel()
+        clearGuidePin()
         if (state.metro) setLayer('metro', false, false)
         map.preset(i)
       }),
@@ -389,7 +465,36 @@ function menu() {
     )
   }
   panel.querySelector('.close').onclick = hidePanel
-  panel.querySelectorAll('.row').forEach((v, i) => (v.onclick = items[i].fn))
+  const rows = panel.querySelectorAll('.row')
+  rows.forEach((v, i) => (v.onclick = items[i].fn))
+  if (opened === 'guide') {
+    const normalize = (s) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+    const lookup = $('lookup')
+    const list = document.createElement('div')
+    list.className = 'places'
+    list.append(...rows)
+    panel.append(list)
+    lookup.oninput = () => {
+      let n = 0
+      const term = normalize(lookup.value.trim())
+      rows.forEach((v, i) => {
+        v.hidden = !normalize(places[i].keywords).includes(term)
+        if (!v.hidden) n++
+      })
+      $('results').textContent = n
+        ? n + (n === 1 ? ' place' : ' places') + ' · Wikidata'
+        : 'No matches. Try another name.'
+      list.scrollTop = 0
+    }
+    lookup.oninput()
+    lookup.onkeydown = (e) => {
+      if (e.key === 'Enter') panel.querySelector('.row:not([hidden])')?.click()
+    }
+  }
 }
 function setLayer(k, value, move = true) {
   state[k] = value
@@ -461,9 +566,10 @@ function setPan(pan) {
 click('rotate', () => setPan(false))
 click('pan', () => setPan(true))
 touchLayout.addEventListener('change', () => setPan(false))
-for (let k of ['about', 'views', 'layers', 'feed']) click(k, () => open(k))
+for (let k of ['about', 'views', 'layers', 'feed', 'guide']) click(k, () => open(k))
 click('surface', () => setLayer('metro', false))
 click('reset', () => {
+  clearGuidePin()
   hideAll()
   setPan(false)
   if (state.metro) setLayer('metro', false, false)
@@ -496,7 +602,7 @@ addEventListener('keydown', (e) => {
     e.preventDefault()
     $('play').click()
   }
-  if (e.key.toLowerCase() === 'h') $('hud').hidden = !$('hud').hidden
+  if (e.target.tagName !== 'INPUT' && e.key.toLowerCase() === 'h') $('hud').hidden = !$('hud').hidden
 })
 function play(value) {
   tween = null
@@ -603,7 +709,10 @@ function updatePins() {
       const compact = mobile && H <= 560 && W >= 540,
         small = W < 650 || H < 560,
         stem = cls === 'hero' ? (small ? 28 : 46) : cls === 'bus' ? 16 : small ? 20 : 32
-      const width = el.textContent.length * (small ? 3.25 : 3.83) + 28
+      const width =
+        cls === 'located'
+          ? Math.min(W * 0.32, el.textContent.length * 3.35 + 25)
+          : el.textContent.length * (small ? 3.25 : 3.83) + 28
       if (
         f?.id === 'way/23590989' &&
         W > 800 &&
@@ -621,7 +730,7 @@ function updatePins() {
         x > W - width - 8 ||
         y < stem + (compact ? 46 : 55) ||
         y > H - (mobile ? (compact ? 108 : 187) : small ? 111 : 100) ||
-        (x > W - 66 - width && Math.abs(y - H * 0.5 - 42) < 125) ||
+        (cls !== 'located' && x > W - 66 - width && Math.abs(y - H * 0.5 - 42) < 125) ||
         (y < stem + 127 &&
           (compact
             ? x < (W > 700 ? 205 : 110) + width || x > W - 185 - width || state.metro
@@ -686,6 +795,7 @@ function frame(dt) {
 let last = performance.now(),
   tour = null
 function startTour() {
+  clearGuidePin()
   hideAll()
   map.cancel()
   play(true)

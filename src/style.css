@@ -1247,3 +1247,215 @@ body.expanded nav > :not(#full) {
     font-size: 10px;
   }
 }
+
+#guide svg {
+  color: var(--accent);
+}
+#lookup {
+  width: 100%;
+  padding: 10px 13px;
+  background: #11171a91;
+  border: var(--border);
+  border-radius: 11px;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#lookup::placeholder {
+  color: #ddd;
+}
+#results {
+  margin: 16px 6px 7px;
+  color: var(--accent);
+}
+#card.heritage {
+  width: min(355px, 100vw - 24px);
+}
+.heritage .metrics {
+  margin-bottom: 10px;
+}
+#card .estimate {
+  font-size: 11px;
+  color: #c6c8ca;
+  margin: 10px 0 0;
+}
+#card .lead {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #fff7e9;
+}
+.read summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--accent);
+  min-height: 44px;
+}
+.read {
+  border-top: var(--border);
+  margin-top: 12px;
+}
+.read summary::-webkit-details-marker {
+  display: none;
+}
+.read summary svg:last-child {
+  margin-left: auto;
+}
+.read[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.read dl {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 14px 0 18px;
+}
+.read dl div {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 9px;
+  padding: 6px 0;
+  border-top: 1px solid #fff2;
+}
+.read dt {
+  color: var(--muted);
+}
+.read dd {
+  margin: 0;
+  font-weight: 650;
+}
+.sources,
+.details-views {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  grid-template-columns: 1fr 1fr;
+}
+.details-views {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.details-views button,
+#card .sources a {
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 6px;
+  min-height: 37px;
+  border-radius: 10px;
+  background: #ffffff10;
+  border: 1px solid #ffffff1c;
+  justify-content: center;
+  color: #fff5df;
+}
+.details-views button:hover,
+#card .sources a:hover {
+  background: #ffda9336;
+}
+.read p {
+  margin-top: 0;
+}
+@media (max-width: 720px), (pointer: coarse), (max-height: 560px) {
+  #card.heritage {
+    width: min(100% - var(--left) - var(--right), 448px);
+  }
+  #panel.guide {
+    height: min(60dvh, 530px);
+  }
+  #lookup {
+    height: 46px;
+    font-size: 16px;
+  }
+  .details-views button,
+  #card .sources a {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .read dl {
+    font-size: 13px;
+  }
+}
+@media (max-width: 465px) {
+  .brand small {
+    display: none;
+  }
+  .brand span {
+    border: 0;
+    padding: 0;
+  }
+  nav button {
+    width: 50px;
+  }
+}
+@media (max-width: 374px) {
+  .brand img {
+    display: none;
+  }
+  nav button {
+    width: 44px;
+  }
+}
+@media (max-height: 560px) and (min-width: 540px) {
+  #card.heritage {
+    width: min(390px, 65vw);
+  }
+  #metroKey {
+    left: 43%;
+  }
+}
+
+#panel.guide {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  overflow: hidden;
+}
+#panel.guide h3 {
+  margin-right: 35px;
+}
+#panel.guide .close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+.places {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.marker.located {
+  max-width: 64vw;
+  white-space: normal;
+  line-height: 1.25;
+  color: var(--accent);
+}
+#card:has(.read[open]) :is(.lead, .metrics, .details-views, .estimate, .focus) {
+  display: none;
+}
+#card .close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #47484a;
+}
+#card.heritage h2 {
+  overflow-wrap: anywhere;
+}
+#card .read summary:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 8px;
+}
+@media (max-height: 560px) {
+  #panel.guide {
+    padding-block: 8px;
+    height: calc(100% - var(--top) - var(--bottom) - 66px);
+  }
+  #results {
+    margin: 6px;
+  }
+  #panel.guide h3 {
+    margin-bottom: 4px;
+  }
+  #panel.guide .close {
+    top: 9px;
+  }
+}

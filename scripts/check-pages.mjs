@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 const url = process.argv[2] || new URL('../docs/index.html', import.meta.url).href
 mkdirSync('renders', { recursive: true })
 const browser = await chromium.launch({
@@ -30,7 +30,48 @@ try {
   assert.equal(await page.evaluate(() => roma.data.extent), 1000)
   await page.click('.hero')
   assert.match(await page.locator('#card').innerText(), /48.5 m/)
-  await page.click('#card .close')
+  await page.click('#card summary')
+  assert.match(await page.innerText('#card'), /14 corridors/)
+  assert.match(await page.innerText('#card'), /Roman travertine/)
+  await page.click('#card summary')
+  await page.click('[data-view="Outer arcades"]')
+  await page.waitForFunction(() => !roma.map.active)
+  await page.screenshot({ path: 'renders/Arcades.jpg', quality: 94 })
+  const { places, features } = JSON.parse(readFileSync('src/heritage.json', 'utf8'))
+  // Check every directory entry and its OSM-to-Wikidata join without navigating away.
+  const records = await page.evaluate(() => {
+    const items = []
+    const guide = document.querySelector('#guide')
+    guide.click()
+    const count = document.querySelectorAll('.places button').length
+    for (let i = 0; i < count; i++) {
+      document.querySelectorAll('.places button')[i].click()
+      const card = document.querySelector('#card')
+      items.push({
+        osm: card.querySelector('.focus a').href.split('openstreetmap.org/')[1],
+        entity: card.querySelector('.sources a').href.split('/').pop(),
+        sources: [...card.querySelectorAll('.sources a')].map((a) => a.href),
+      })
+      if (i < count - 1) guide.click()
+    }
+    return items
+  })
+  assert.deepEqual(new Set(records.map((r) => r.entity)), new Set(Object.keys(places)))
+  for (const record of records) {
+    assert.equal(features[record.osm], record.entity)
+    assert.ok(record.sources.every((href) => href.startsWith('https://') && !href.includes('undefined')))
+  }
+  console.log('Verified guide records', records.length)
+  await page.click('#guide')
+  await page.fill('#lookup', 'no-such-place')
+  assert.match(await page.innerText('#results'), /no matches/i)
+  await page.fill('#lookup', 'Colosseo')
+  await page.press('#lookup', 'Enter')
+  await page.click('[data-view="Hypogeum"]')
+  await page.waitForFunction(() => !roma.map.active)
+  await page.screenshot({ path: 'renders/Hypogeum.jpg', quality: 94 })
+  await page.click('#reset')
+  await page.waitForFunction(() => !roma.map.active)
   await page
     .waitForFunction(() => document.querySelector('#feed').classList.contains('live'), undefined, {
       timeout: 16000,

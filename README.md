@@ -10,6 +10,8 @@ Explore one square kilometre of Rome around the Colosseum. Choose **Camera → P
 
 - Drag to orbit, scroll to zoom and right-drag to pan. On a phone, choose **Rotate** or **Pan** for one-finger drags. Pinch to zoom or slide two fingers to pan. The centre button below the zoom controls returns to the Colosseum and restores Rotate.
 - Select a landmark or building for its height, floors, year and OpenStreetMap record. Approximate values carry an ≈ mark. A dash indicates unavailable or inapplicable data.
+- Open **Guide** to find 52 places by English name, Italian name or Wikidata ID. Pick a result to move the camera, then expand **History & sources** for more information and links. The notes work offline. Opening external sources requires internet access.
+- On the Colosseum card, choose **Outer arcades**, **Inside the arena** or **Hypogeum**. **Camera** also offers close views of the triumphal arches, the Basilica of Maxentius and the Temple of Venus and Rome.
 - Choose **Layers → Underground metro** to see Metro B and C. Use **Camera** to visit the arena, Arch of Constantine, Roman Forum or full district.
 - Tap **Dawn**, **Noon**, **Dusk** or **Night**, drag the time slider or play the daylight cycle. **Storm** turns on rain and lightning. Press H to hide the interface, or Home to reset the camera.
 
@@ -42,6 +44,14 @@ Open [the local map](http://127.0.0.1:41783/). After the initial build, macOS us
 
 Phones and touch devices use lighter tree crowns, terrain, architectural details and shadows. All mapped features and their records are retained. The renderer caps the drawing buffer at 900,000 pixels and lowers its resolution if interaction stays slow. Controls stay at the browser’s native resolution. While the camera and lighting are still, the map redraws at a lower rate for traffic.
 
+## Landmark sources
+
+The directory joins 55 OpenStreetMap features to 52 [Wikidata](https://www.wikidata.org/wiki/Q10285) items using the explicit `wikidata` tag. Some sites have several mapped fragments. Two questionable matches are excluded in [the import script](scripts/heritage.py). The existing OpenStreetMap cards still work for other buildings.
+
+The [offline extract](src/heritage.json) includes names, short descriptions, materials, styles and architects where available. Wikidata structured data is [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). The guide links to Wikipedia articles and Wikimedia Commons categories without embedding their content. The [eight original guide notes](src/guide.js) link to additional historical sources. Height, levels and dates on the map are kept separate from Wikidata claims. The Colosseum card gives the inauguration year.
+
+To refresh the guide independently of the map build, place the matching OSM response at `source/tile.json`, run `python3 scripts/heritage.py` and review the changes before running `npm run build`. A distance warning is a prompt to inspect the mapped geometry. In this extract, one fragment of the Baths of Trajan is over 150 metres from the Wikidata reference point for the complex. The normal build uses the checked-in extract without querying an API.
+
 ## Map data and modelling
 
 [Map data](public/roma.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Snapshot taken on 12 December 2026 UTC. The projection is centred at 41.89021° N, 12.49232° E. The extract is clipped to ±500 metres on both axes.
@@ -51,5 +61,7 @@ The scene uses 1,259 building and ruin polygons, 254 mapped trees, additional pl
 The [Colosseum](https://www.openstreetmap.org/relation/1834818) uses the height of its [outer wall](https://www.openstreetmap.org/relation/1834827) and four [architectural tiers](https://www.turismoroma.it/en/node/1155). The arches of [Constantine](https://www.openstreetmap.org/way/23590989) and [Titus](https://www.openstreetmap.org/way/23913953) use their mapped dimensions and dates. Architectural references include the archaeological park's descriptions of the [Basilica of Maxentius](https://colosseo.it/en/marvels/basilica-of-maxentius/) and [Temple of Venus and Roma](https://colosseo.it/en/marvels/temple-of-venus-and-roma/).
 
 To prepare a new snapshot, place an OSM API map JSON response at `source/tile.json` using the bounding box in the `source` field of `public/roma.json`. Update the retrieval date in `scripts/prepare.py` and the About card. With Python 3.13 and the packages in `scripts/requirements.txt`, run `python scripts/prepare.py`, then rebuild. The checked-in extract is sufficient for normal use.
+
+The [Colosseum arcade orders](https://the-colosseum.net/wp/en/description/) and [underground levels](https://colosseo.it/en/marvels/the-underground-levels-of-the-colosseum/) inform the capitals, upper windows and arrangement of service passages. The camera views depict a procedural interpretation. Small carvings, stone damage, walkway details and individual walls are illustrative. The [Arch of Constantine](https://colosseo.it/en/area/arch-of-constantine-and-meta-sudans/) carries the Latin text from the OSM inscription tag. The east face of the [Arch of Titus](https://colosseo.it/en/marvels/arch-of-titus/) uses [CIL VI 945](https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/Arch_of_Titus/inscriptions.html). Lettering and line breaks are adapted to the model.
 
 The renderer uses Three.js. Icons are from Lucide. Fonts are Manrope and IBM Plex Mono. The local feed reader uses protobuf.js and the [GTFS Realtime schema](https://github.com/google/transit/tree/master/gtfs-realtime/proto). See [third-party notices](licenses/).
